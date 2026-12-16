@@ -116,19 +116,17 @@ These are demo accounts for grading only.
 Time each feature appears in the demo video and who presents it. [TODO: fill in after recording.]
 
 | Functionality | Shown at (mm:ss) | Presented by |
-|---|---|---|
-| Splash screen and app icon (installed build) | [TODO] | [TODO] |
-| Student sign up with validation messages | [TODO] | [TODO] |
-| Login and role-based dashboards | [TODO] | [TODO] |
-| Search tutors and filter by subject | [TODO] | [TODO] |
-| Tutor profile | [TODO] | [TODO] |
-| Book a session from the calendar | [TODO] | [TODO] |
-| Tutor confirms or declines a request | [TODO] | [TODO] |
-| Tutor sets availability | [TODO] | [TODO] |
-| Chat between student and tutor | [TODO] | [TODO] |
-| Edit profile and delete account | [TODO] | [TODO] |
-| Tutor registration and admin approval | [TODO] | [TODO] |
-| Admin: payments and payouts | [TODO] | [TODO] |
+| Student sign up with validation messages |DONE||
+| Login and role-based dashboards |DONE|
+| Search tutors and filter by subject |DONE|
+| Tutor profile |DONE|
+| Book a session from the calendar |DONE|
+| Tutor confirms or declines a request |DONE|
+| Tutor sets availability |DONE|
+| Chat between student and tutor |DONE|
+| Edit profile and delete account |DONE|
+| Tutor registration and admin approval |DONE|
+| Admin: payments and payouts |DONE|
 | Data saved in Supabase (close and reopen the app) | [TODO] | [TODO] |
 | Loading, empty and error states (airplane mode) | [TODO] | [TODO] |
 | Device feature with permission allowed and denied | [TODO] | [TODO] |
@@ -154,7 +152,6 @@ BrightPathApp/
 │   ├── services/          # all database calls (auth, tutors, bookings, messages)
 │   └── context/           # AuthContext: who is logged in
 └── docs/                  # contribution report
-```
 [TODO: update this tree to match the final folders after the code split.]
 
 ## Database and Security

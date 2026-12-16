@@ -13,8 +13,6 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-
-
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
@@ -207,9 +205,6 @@ function AppProvider({ children }) {
       id: `t${Date.now()}`, accountId, name: form.name.trim(), subject: form.subject,
       topic: expertise[0] || form.subject, rating: 'New', reviews: 0, price: Number(form.price),
       emoji: '🧑‍🏫', status: 'pending', about: form.about.trim(), expertise: expertise.length ? expertise : [form.subject],
-      qualifications: form.qualifications.trim(),
-      experience: form.experience.trim(),
-      teachingMode: form.teachingMode,
     }]);
     setCurrentId(accountId);
     return { ok: true };
@@ -543,7 +538,7 @@ function SplashScreen({ navigation }) {
       {/* your original splash design, revealed after the light turns on */}
       <Animated.View style={[splashStyles.content, { opacity: content }]} pointerEvents={on ? 'box-none' : 'none'}>
         <Text style={{ fontSize: 80 }}>🎓</Text>
-        <Text style={{ color: '#ecc0c0', fontSize: 32, fontWeight: 'bold', marginTop: 10 }}>BrightPath</Text>
+        <Text style={{ color: '#fff', fontSize: 32, fontWeight: 'bold', marginTop: 10 }}>BrightPath</Text>
         <Text style={{ color: '#e0f2e9', fontSize: 16 }}>Tutorial services</Text>
 
         {ready && (
@@ -558,10 +553,10 @@ function SplashScreen({ navigation }) {
             ) : (
               <>
                 <TouchableOpacity style={splashStyles.btnLight} onPress={() => navigation.replace('Login')}>
-                  <Text style={splashStyles.btnLightText}>LOGIN</Text>
+                  <Text style={splashStyles.btnLightText}>Login</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={splashStyles.btnOutline} onPress={() => navigation.replace('SignUp')}>
-                  <Text style={splashStyles.btnOutlineText}>SIGN UP</Text>
+                  <Text style={splashStyles.btnOutlineText}>Sign up</Text>
                 </TouchableOpacity>
               </>
             )}
@@ -609,7 +604,6 @@ const splashStyles = StyleSheet.create({
   btnOutline: { borderWidth: 2, borderColor: '#fff', padding: 14, borderRadius: 10, alignItems: 'center' },
   btnOutlineText: { color: '#fff', fontWeight: 'bold', fontSize: 16 },
 });
-
 // ==========================================
 // 2. LOGIN (students, tutors and admin all sign in here)
 // ==========================================
@@ -686,7 +680,6 @@ const EMPTY_FORM = {
   email: '', password: '', confirmPassword: '',
   mode: '', schedule: '', sessionsPerWeek: '',
   guardianName: '', guardianRelation: '', guardianContact: '', notes: '',
-  preferredLanguage: '', learningGoals: '', supportNeeds: '',
 };
 
 const SUBJECT_OPTIONS = [
@@ -799,27 +792,6 @@ function SignUpScreen({ navigation }) {
       <ChipGroup options={['Mother', 'Father', 'Guardian', 'Other']} value={form.guardianRelation} onSelect={(v) => setField('guardianRelation', v)} />
       <Field label="Guardian Contact Number *" value={form.guardianContact} onChangeText={(v) => setField('guardianContact', v)} placeholder="09XX XXX XXXX" keyboardType="phone-pad" />
 
-<Field
-  label="Preferred Language (optional)"
-  value={form.preferredLanguage}
-  onChangeText={(v) => setField('preferredLanguage', v)}
-  placeholder="e.g. English, Filipino"
-/>
-<Field
-  label="Learning Goals (optional)"
-  value={form.learningGoals}
-  onChangeText={(v) => setField('learningGoals', v)}
-  placeholder="Topics or skills you want to improve"
-  multiline
-/>
-<Field
-  label="Learning Support Needs (optional)"
-  value={form.supportNeeds}
-  onChangeText={(v) => setField('supportNeeds', v)}
-  placeholder="Share anything that may help your tutor"
-  multiline
-/>
-
       <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'flex-start', marginTop: 10, marginBottom: 15 }} onPress={() => setAgree((a) => !a)}>
         <View style={{
           width: 22, height: 22, borderRadius: 4, borderWidth: 2,
@@ -856,7 +828,7 @@ function SignUpScreen({ navigation }) {
 function TutorRegistrationScreen({ navigation }) {
   const { registerTutor } = useApp();
   const scrollRef = useRef(null);
-  const [f, setF] = useState({ name: '', email: '', password: '', confirm: '', subject: '', topic: '', price: '', about: '', qualifications: '', experience: '', teachingMode: '',  });
+  const [f, setF] = useState({ name: '', email: '', password: '', confirm: '', subject: '', topic: '', price: '', about: '' });
   const [errorMessage, setErrorMessage] = useState('');
   const set = (k, v) => setF((p) => ({ ...p, [k]: v }));
 
@@ -902,28 +874,6 @@ function TutorRegistrationScreen({ navigation }) {
       <Text style={styles.sectionTitle}>Subject Expertise</Text>
       <Text style={styles.label}>Main Subject *</Text>
       <ChipGroup options={['Math', 'Science', 'English', 'Filipino', 'Other']} value={f.subject} onSelect={(v) => set('subject', v)} />
-
-<Field
-  label="Education / Qualifications (optional)"
-  value={f.qualifications}
-  onChangeText={(v) => set('qualifications', v)}
-  placeholder="Degrees, certificates, or relevant training"
-  multiline
-/>
-<Field
-  label="Teaching Experience (optional)"
-  value={f.experience}
-  onChangeText={(v) => set('experience', v)}
-  placeholder="Describe your tutoring or teaching experience"
-  multiline
-/>
-<Text style={styles.label}>Preferred Teaching Mode (optional)</Text>
-<ChipGroup
-  options={['Face-to-Face', 'Online', 'Hybrid']}
-  value={f.teachingMode}
-  onSelect={(v) => set('teachingMode', v)}
-/>
-
       <Field label="Specialties * (separate with commas)" value={f.topic} onChangeText={(v) => set('topic', v)} placeholder="e.g. Algebra, Calculus" />
       <Field label="Hourly Rate (₱) *" value={f.price} onChangeText={(v) => set('price', v)} placeholder="250" keyboardType="numeric" />
       <Field label="About You *" value={f.about} onChangeText={(v) => set('about', v)} placeholder="Experience, teaching style..." multiline
@@ -1398,6 +1348,7 @@ function ProfileScreen({ navigation }) {
 
   const handleSave = () => {
     const result = updateProfile({ name: tempName, email: tempEmail, gradeLevel: tempGrade, school: tempSchool });
+    if (!result.ok) { setModalError(result.error); return; }
     setModalVisible(false);
   };
 
@@ -1910,14 +1861,14 @@ function MainTabs() {
   const insets = useSafeAreaInsets();
   const icon = (emoji) => () => <Text style={{ fontSize: 20 }}>{emoji}</Text>;
   return (
-    <Tab.Navigator screenOptions={{
-      headerShown: false,
-      animation: 'fade',
-      tabBarActiveTintColor: COLORS.primary,
-      tabBarInactiveTintColor: COLORS.gray,
-      tabBarLabelStyle: { fontSize: 12 },
-      tabBarStyle: { height: 56 + insets.bottom, paddingBottom: insets.bottom + 4, paddingTop: 6 },
-    }}>
+  <Tab.Navigator screenOptions={{
+  headerShown: false,
+  animation: 'fade',   // add this line
+  tabBarActiveTintColor: COLORS.primary,
+  tabBarInactiveTintColor: COLORS.gray,
+  tabBarLabelStyle: { fontSize: 12 },
+  tabBarStyle: { height: 56 + insets.bottom, paddingBottom: insets.bottom + 4, paddingTop: 6 },
+}}>
       <Tab.Screen name="Home" component={HomeScreen} options={{ tabBarIcon: icon('🏠') }} />
       <Tab.Screen name="Bookings" component={BookingsScreen} options={{ tabBarIcon: icon('📅') }} />
       <Tab.Screen name="Chat" component={ChatListScreen} options={{ tabBarIcon: icon('💬') }} />
@@ -1926,8 +1877,8 @@ function MainTabs() {
   );
 }
 
-export default function App() 
-  return 
+export default function App() {
+  return (
     <SafeAreaProvider>
       <AppProvider>
         <NavigationContainer>
@@ -1940,22 +1891,22 @@ export default function App()
               animationTypeForReplace: 'push',
               gestureEnabled: true,
             }}
-            >
+          >
             <Stack.Screen name="Splash" component={SplashScreen} options={{ animation: 'fade' }} />
             <Stack.Screen name="Login" component={LoginScreen} options={{ animation: 'fade' }} />
             <Stack.Screen name="SignUp" component={SignUpScreen} options={{ animation: 'fade' }} />
             <Stack.Screen name="TutorRegistration" component={TutorRegistrationScreen} options={{ animation: 'slide_from_bottom' }} />
-            <Stack.Screen name="Main" component={MainTabs} options={{ animation: 'fade', gestureEnabled: false }}/>
+            <Stack.Screen name="Main" component={MainTabs} options={{ animation: 'fade', gestureEnabled: false }} />
             <Stack.Screen name="TutorProfile" component={TutorProfileScreen} />
-            <Stack.Screen name="ChatRoom" component={ChatRoomScreen} options={{ animation: 'fade_from_bottom' }}/>
-            <Stack.Screen name="TutorDashboard" component={TutorDashboardScreen} options={{ animation: 'fade', gestureEnabled: false }}/>
-            <Stack.Screen name="AdminDashboard" component={AdminDashboardScreen} options={{ animation: 'fade', gestureEnabled: false }}/>
+            <Stack.Screen name="ChatRoom" component={ChatRoomScreen} options={{ animation: 'fade_from_bottom' }} />
+            <Stack.Screen name="TutorDashboard" component={TutorDashboardScreen} options={{ animation: 'fade', gestureEnabled: false }} />
+            <Stack.Screen name="AdminDashboard" component={AdminDashboardScreen} options={{ animation: 'fade', gestureEnabled: false }} />
           </Stack.Navigator>
         </NavigationContainer>
       </AppProvider>
     </SafeAreaProvider>
-  
-
+  );
+}
 
 // ==========================================
 // STYLES
