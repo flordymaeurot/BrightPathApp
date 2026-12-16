@@ -543,7 +543,7 @@ function SplashScreen({ navigation }) {
       {/* your original splash design, revealed after the light turns on */}
       <Animated.View style={[splashStyles.content, { opacity: content }]} pointerEvents={on ? 'box-none' : 'none'}>
         <Text style={{ fontSize: 80 }}>🎓</Text>
-        <Text style={{ color: '#fff', fontSize: 32, fontWeight: 'bold', marginTop: 10 }}>BrightPath</Text>
+        <Text style={{ color: '#ecc0c0', fontSize: 32, fontWeight: 'bold', marginTop: 10 }}>BrightPath</Text>
         <Text style={{ color: '#e0f2e9', fontSize: 16 }}>Tutorial services</Text>
 
         {ready && (
@@ -558,10 +558,10 @@ function SplashScreen({ navigation }) {
             ) : (
               <>
                 <TouchableOpacity style={splashStyles.btnLight} onPress={() => navigation.replace('Login')}>
-                  <Text style={splashStyles.btnLightText}>Login</Text>
+                  <Text style={splashStyles.btnLightText}>LOGIN</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={splashStyles.btnOutline} onPress={() => navigation.replace('SignUp')}>
-                  <Text style={splashStyles.btnOutlineText}>Sign up</Text>
+                  <Text style={splashStyles.btnOutlineText}>SIGN UP</Text>
                 </TouchableOpacity>
               </>
             )}
@@ -1926,8 +1926,8 @@ function MainTabs() {
   );
 }
 
-export default function App() {
-  return (
+export default function App() 
+  return 
     <SafeAreaProvider>
       <AppProvider>
         <NavigationContainer>
@@ -1954,8 +1954,8 @@ export default function App() {
         </NavigationContainer>
       </AppProvider>
     </SafeAreaProvider>
-  );
-}
+  
+
 
 // ==========================================
 // STYLES
