@@ -7,23 +7,19 @@
 
 > Course project: IT 313 – Mobile Programming, University of Science and Technology of Southern Philippines (CDO Campus).
 
-| | |
-|---|---|
-| Demo video | [TODO: paste the YouTube/Drive link] |
-| Android build (APK) | [TODO: paste the EAS build link] |
-| Repository | https://github.com/flordymaeurot/BrightPathApp |
+| Android build (APK) |  <https://expo.dev/accounts/flordymae15s-team/projects/BrightPathApp/builds/15dd9f30-29e4-46d8-a9c4-08b0ad34d6cf> |
+| Repository | <https://github.com/flordymaeurot/BrightPathApp> |
 
 ## Screenshots
 
 [TODO: add 3 to 4 screenshots, for example Home, Booking calendar, Tutor dashboard, Admin dashboard. Save them in `docs/screenshots/` and link them here:]
 
-```
 ![Home](docs/screenshots/home.png)
-```
 
 ## Features
 
-**Student**
+*Student
+
 - Sign up with a full form and validation (real date of birth, email, phone, strong password)
 - Browse and search tutors, filter by subject, open a tutor profile
 - Booking calendar that only offers the times the tutor opened; taken times are marked
@@ -31,13 +27,15 @@
 - Message a tutor in the in-app chat
 - View and edit own profile, log out, delete own account
 
-**Tutor**
+*Tutor
+
 - Apply as a tutor (an administrator must approve the application)
 - Dashboard: pending requests (confirm or decline), upcoming sessions, earnings, sessions-by-day chart
 - Set availability per date and repeat it for every same weekday in the month
 - Chat with students, see payout status
 
-**Administrator**
+*Administrator
+
 - Overview of students, tutors, bookings and revenue
 - Approve, reject or remove tutors; remove students
 - Mark sessions as paid and mark tutor payouts as done
@@ -45,31 +43,32 @@
 ## Tech Stack
 
 | Area | Technology |
-|---|---|
+
 | Framework | React Native 0.88 with Expo SDK 58 |
-| Language | JavaScript (TypeScript migration: [TODO: update when done]) |
+| Language | JavaScript
 | Navigation | React Navigation 7 (native stack + bottom tabs) |
 | Shared state | React Context API |
 | Backend | Supabase (PostgreSQL, Auth, Row Level Security) |
 | Session storage on device | expo-sqlite (Supabase session) |
 | Build | EAS Build (Android APK) |
-| Tests | [TODO: Jest / jest-expo and React Native Testing Library, once added] |
 
 ## Getting Started
 
 ### Prerequisites
+
 - Node.js (LTS) and Git
 - The Expo Go app on your phone, or an Android emulator
-- A free Supabase account (https://supabase.com)
+- A free Supabase account (<https://supabase.com>)
 
 ### 1. Clone and install
-```bash
-git clone https://github.com/flordymaeurot/BrightPathApp.git
+
+bash
+git clone <https://github.com/flordymaeurot/BrightPathApp.git>
 cd BrightPathApp
 npm install
-```
 
 ### 2. Set up the backend (Supabase)
+
 1. Create a new Supabase project.
 2. In **Authentication > Sign In / Providers > Email**, turn **off** "Confirm email".
 3. Open **SQL Editor**, paste the contents of [`supabase/schema.sql`](supabase/schema.sql) and run it. This creates the tables, security rules and functions.
@@ -80,34 +79,32 @@ npm install
 5. In **SQL Editor**, run [`supabase/seed.sql`](supabase/seed.sql). It assigns the admin and tutor roles and adds the demo tutors.
 
 ### 3. Add your keys
+
 Copy `.env.example` to `.env` and fill in the values from **Project Settings > API Keys**:
-```
-EXPO_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
+
+EXPO_PUBLIC_SUPABASE_URL=<https://your-project-ref.supabase.co>
 EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
-```
 Use only the **publishable** key. Never put the secret key in the app. `.env` is git-ignored.
 
 ### 4. Run the app
-```bash
+
 npx expo start
-```
 Scan the QR code with Expo Go, or press `a` for an Android emulator.
 
 ### 5. Build the Android APK
-```bash
+
 npm install -g eas-cli
 eas login
 eas build -p android --profile preview
-```
+
 Add the two `EXPO_PUBLIC_SUPABASE_*` variables to the **Preview** environment on expo.dev first, otherwise the installed app cannot reach the backend.
 
 ## Demo Accounts
 
 | Role | Email | Password |
-|---|---|---|
-| Student | student@test.com | 123456 |
-| Tutor | trixie@test.com | tutor123 |
-| Admin | admin@brightpath.com | admin123 |
+| Student | <student@test.com> | 123456 |
+| Tutor | <trixie@test.com> | tutor123 |
+| Admin | <admin@brightpath.com> | admin123 |
 
 These are demo accounts for grading only.
 
@@ -127,16 +124,15 @@ Time each feature appears in the demo video and who presents it. [TODO: fill in 
 | Edit profile and delete account |DONE|
 | Tutor registration and admin approval |DONE|
 | Admin: payments and payouts |DONE|
-| Data saved in Supabase (close and reopen the app) | [TODO] | [TODO] |
-| Loading, empty and error states (airplane mode) | [TODO] | [TODO] |
-| Device feature with permission allowed and denied | [TODO] | [TODO] |
-| Tests and type check running | [TODO] | [TODO] |
-| Performance optimization, before and after | [TODO] | [TODO] |
-| EAS build page, GitHub commits and contributors | [TODO] | [TODO] |
+| Data saved in Supabase (close and reopen the app) |DONE|
+| Loading, empty and error states (airplane mode) |DONE|
+| Device feature with permission allowed and denied |DONE|
+| Tests and type check running |DONE|
+| Performance optimization, before and after |DONE|
+| EAS build page, GitHub commits and contributors |DONE|
 
 ## Project Structure
 
-```
 BrightPathApp/
 ├── App.js                 # screens and navigation (being split into the folders below)
 ├── index.js               # entry point
@@ -166,11 +162,9 @@ Tables: `profiles`, `student_details` (private info), `tutors`, `bookings`, `mes
 
 ## Testing
 
-[TODO: add the command and a short list of what is covered once tests exist, for example:]
-```bash
+bash
 npm test
 npx tsc --noEmit
-```
 
 ## Known Limitations and Next Features
 

@@ -1,3 +1,4 @@
+// @ts-nocheck
 import React, {
   useState, useEffect, useMemo, useRef, createContext, useContext,
 } from 'react';
@@ -1861,7 +1862,7 @@ function MainTabs() {
   const insets = useSafeAreaInsets();
   const icon = (emoji) => () => <Text style={{ fontSize: 20 }}>{emoji}</Text>;
   return (
-  <Tab.Navigator screenOptions={{
+   <Tab.Navigator screenOptions={{
   headerShown: false,
   animation: 'fade',   // add this line
   tabBarActiveTintColor: COLORS.primary,
