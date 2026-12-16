@@ -13,6 +13,8 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+
+
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
@@ -205,6 +207,9 @@ function AppProvider({ children }) {
       id: `t${Date.now()}`, accountId, name: form.name.trim(), subject: form.subject,
       topic: expertise[0] || form.subject, rating: 'New', reviews: 0, price: Number(form.price),
       emoji: '🧑‍🏫', status: 'pending', about: form.about.trim(), expertise: expertise.length ? expertise : [form.subject],
+      qualifications: form.qualifications.trim(),
+      experience: form.experience.trim(),
+      teachingMode: form.teachingMode,
     }]);
     setCurrentId(accountId);
     return { ok: true };
@@ -681,6 +686,7 @@ const EMPTY_FORM = {
   email: '', password: '', confirmPassword: '',
   mode: '', schedule: '', sessionsPerWeek: '',
   guardianName: '', guardianRelation: '', guardianContact: '', notes: '',
+  preferredLanguage: '', learningGoals: '', supportNeeds: '',
 };
 
 const SUBJECT_OPTIONS = [
@@ -793,6 +799,27 @@ function SignUpScreen({ navigation }) {
       <ChipGroup options={['Mother', 'Father', 'Guardian', 'Other']} value={form.guardianRelation} onSelect={(v) => setField('guardianRelation', v)} />
       <Field label="Guardian Contact Number *" value={form.guardianContact} onChangeText={(v) => setField('guardianContact', v)} placeholder="09XX XXX XXXX" keyboardType="phone-pad" />
 
+<Field
+  label="Preferred Language (optional)"
+  value={form.preferredLanguage}
+  onChangeText={(v) => setField('preferredLanguage', v)}
+  placeholder="e.g. English, Filipino"
+/>
+<Field
+  label="Learning Goals (optional)"
+  value={form.learningGoals}
+  onChangeText={(v) => setField('learningGoals', v)}
+  placeholder="Topics or skills you want to improve"
+  multiline
+/>
+<Field
+  label="Learning Support Needs (optional)"
+  value={form.supportNeeds}
+  onChangeText={(v) => setField('supportNeeds', v)}
+  placeholder="Share anything that may help your tutor"
+  multiline
+/>
+
       <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'flex-start', marginTop: 10, marginBottom: 15 }} onPress={() => setAgree((a) => !a)}>
         <View style={{
           width: 22, height: 22, borderRadius: 4, borderWidth: 2,
@@ -829,7 +856,7 @@ function SignUpScreen({ navigation }) {
 function TutorRegistrationScreen({ navigation }) {
   const { registerTutor } = useApp();
   const scrollRef = useRef(null);
-  const [f, setF] = useState({ name: '', email: '', password: '', confirm: '', subject: '', topic: '', price: '', about: '' });
+  const [f, setF] = useState({ name: '', email: '', password: '', confirm: '', subject: '', topic: '', price: '', about: '', qualifications: '', experience: '', teachingMode: '',  });
   const [errorMessage, setErrorMessage] = useState('');
   const set = (k, v) => setF((p) => ({ ...p, [k]: v }));
 
@@ -875,6 +902,28 @@ function TutorRegistrationScreen({ navigation }) {
       <Text style={styles.sectionTitle}>Subject Expertise</Text>
       <Text style={styles.label}>Main Subject *</Text>
       <ChipGroup options={['Math', 'Science', 'English', 'Filipino', 'Other']} value={f.subject} onSelect={(v) => set('subject', v)} />
+
+<Field
+  label="Education / Qualifications (optional)"
+  value={f.qualifications}
+  onChangeText={(v) => set('qualifications', v)}
+  placeholder="Degrees, certificates, or relevant training"
+  multiline
+/>
+<Field
+  label="Teaching Experience (optional)"
+  value={f.experience}
+  onChangeText={(v) => set('experience', v)}
+  placeholder="Describe your tutoring or teaching experience"
+  multiline
+/>
+<Text style={styles.label}>Preferred Teaching Mode (optional)</Text>
+<ChipGroup
+  options={['Face-to-Face', 'Online', 'Hybrid']}
+  value={f.teachingMode}
+  onSelect={(v) => set('teachingMode', v)}
+/>
+
       <Field label="Specialties * (separate with commas)" value={f.topic} onChangeText={(v) => set('topic', v)} placeholder="e.g. Algebra, Calculus" />
       <Field label="Hourly Rate (₱) *" value={f.price} onChangeText={(v) => set('price', v)} placeholder="250" keyboardType="numeric" />
       <Field label="About You *" value={f.about} onChangeText={(v) => set('about', v)} placeholder="Experience, teaching style..." multiline
@@ -1349,7 +1398,6 @@ function ProfileScreen({ navigation }) {
 
   const handleSave = () => {
     const result = updateProfile({ name: tempName, email: tempEmail, gradeLevel: tempGrade, school: tempSchool });
-    if (!result.ok) { setModalError(result.error); return; }
     setModalVisible(false);
   };
 
