@@ -9,7 +9,14 @@
     "skipLibCheck": true,
     "resolveJsonModule": true
   },
-  "include": ["App.js", "index.js", "src/**/*.js"],
-  "exclude": ["node_modules"],
+  "include": [
+    "App.js",
+    "index.js",
+    "src/**/*.js"
+  ],
+  "exclude": [
+    "node_modules"
+  ],
   "moduleResolution": "bundler",
+  "extends": "expo/tsconfig.base"
 }

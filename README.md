@@ -49,7 +49,7 @@
 | Navigation | React Navigation 7 (native stack + bottom tabs) |
 | Shared state | React Context API |
 | Backend | Supabase (PostgreSQL, Auth, Row Level Security) |
-| Session storage on device | expo-sqlite (Supabase session) |
+| Session storage on device | AsyncStorage (Supabase login session) |
 | Build | EAS Build (Android APK) |
 
 ## Getting Started
@@ -113,28 +113,28 @@ These are demo accounts for grading only.
 Time each feature appears in the demo video and who presents it. [TODO: fill in after recording.]
 
 | Functionality | Shown at (mm:ss) | Presented by |
-| Student sign up with validation messages |DONE||
-| Login and role-based dashboards |DONE|
-| Search tutors and filter by subject |DONE|
-| Tutor profile |DONE|
-| Book a session from the calendar |DONE|
-| Tutor confirms or declines a request |DONE|
-| Tutor sets availability |DONE|
-| Chat between student and tutor |DONE|
-| Edit profile and delete account |DONE|
-| Tutor registration and admin approval |DONE|
-| Admin: payments and payouts |DONE|
-| Data saved in Supabase (close and reopen the app) |DONE|
-| Loading, empty and error states (airplane mode) |DONE|
-| Device feature with permission allowed and denied |DONE|
-| Tests and type check running |DONE|
-| Performance optimization, before and after |DONE|
-| EAS build page, GitHub commits and contributors |DONE|
+| Student sign up with validation messages | 00:20 | UROT, F. |
+| Login and role-based dashboards | 01:15 | UROT, F. |
+| Search tutors and filter by subject | 02:10 |UROT, F.|
+| Tutor profile | 02:50 | UROT, A.|
+| Book a session from the calendar | 03:10 | UROT, A |
+| Tutor confirms or declines a request |04:15| NATINGGA, J.|
+| Tutor sets availability |05:00| NATINGGA, J.|
+| Chat between student and tutor | 06:20 | NATINGGA, J.|
+| Edit profile and delete account |07:00| SARASARA, C.
+| Tutor registration and admin approval | 05:40 - 08:00 | SARASARA, C.|
+| Admin: payments and payouts | 08:30 | SARASARA, C.|
+| Data saved in Supabase (close and reopen the app) | 09:10 | MORALES, T. |
+| Loading, empty and error states (airplane mode) |09:45 | MORALES, T. |
+| Device feature with permission allowed and denied |10:15 |MORALES, T.|
+| Tests and type check running |10:40|PAGTALUNAN, J. |
+| Performance optimization, before and after | 11:00 |PAGTALUNAN, J.|
+| EAS build page, GitHub commits and contributors | 11:20 |PAGTALUNAN, J. |
 
 ## Project Structure
 
 BrightPathApp/
-├── App.js                 # screens and navigation (being split into the folders below)
+├── App.js                 # screens and navigation (data comes from src/context)
 ├── index.js               # entry point
 ├── app.json               # name, icon, splash, plugins
 ├── eas.json               # EAS build profiles
@@ -146,7 +146,7 @@ BrightPathApp/
 ├── src/
 │   ├── lib/supabase.js    # Supabase client
 │   ├── services/          # all database calls (auth, tutors, bookings, messages)
-│   └── context/           # AuthContext: who is logged in
+│   └── context/           # AppContext: logged-in user and shared data
 └── docs/                  # contribution report
 [TODO: update this tree to match the final folders after the code split.]
 
@@ -170,8 +170,7 @@ npx tsc --noEmit
 
 - Payment is tracked manually: the admin marks sessions as paid. There is no payment gateway yet.
 - Students cannot change their email address in the app.
-- Chat refreshes when the screen reloads. Realtime messages are a next feature.
-- A tutor's available times are checked in the app. Moving this check into the database is a next step.
+- Chat and bookings refresh every 10 seconds (polling). Supabase Realtime is a next feature.
 - Tutor ID upload: [TODO: update when the image-picker feature is merged]
 
 See [`docs/CONTRIBUTIONS.md`](docs/CONTRIBUTIONS.md) for the full report and [`DECISIONS.md`](DECISIONS.md) for why we built it this way.
