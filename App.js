@@ -12,7 +12,7 @@ import {
 import { NavigationContainer, CommonActions, useNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { AppProvider, useApp } from './src/context/AppContext';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -42,20 +42,6 @@ const STATUS_COLORS = {
   Unpaid: '#f39c12',
   'Paid out': '#4A90E2',
 };
-
-const STORAGE_KEY = 'brightpath_v2';
-
-const SEED_ACCOUNTS = [
-  { id: 'default', role: 'student', name: 'Student', email: 'student@test.com', password: '123456', gradeLevel: 'Grade 10', school: 'BrightPath High' },
-  { id: 'admin', role: 'admin', name: 'Administrator', email: 'admin@brightpath.com', password: 'admin123' },
-  { id: 'acc_t1', role: 'tutor', name: 'Ms. Trixie Morales', email: 'trixie@test.com', password: 'tutor123' },
-];
-
-const SEED_TUTORS = [
-  { id: 't1', accountId: 'acc_t1', name: 'Ms. Trixie Morales', subject: 'Math', topic: 'Algebra', rating: '4.9', reviews: 120, price: 250, emoji: '👩‍🏫', status: 'approved', about: 'Enjoys helping students master math with over 8 years of experience. Specializes in Algebra and Calculus.', expertise: ['Algebra', 'Calculus', 'Statistics'] },
-  { id: 't2', accountId: null, name: 'Mr. John Doe', subject: 'Science', topic: 'Physics', rating: '4.8', reviews: 95, price: 230, emoji: '👨‍🔬', status: 'approved', about: 'Physics tutor who makes tough concepts simple using real-life examples and experiments.', expertise: ['Physics', 'Chemistry', 'General Science'] },
-  { id: 't3', accountId: null, name: 'Ms. Ana Reyes', subject: 'English', topic: 'Reading & Writing', rating: '4.7', reviews: 78, price: 200, emoji: '👩‍🎓', status: 'approved', about: 'Helps students improve grammar, reading comprehension and essay writing.', expertise: ['Grammar', 'Essay Writing', 'Reading'] },
-];
 
 const SUBJECTS_HOME = [
   { key: 'Math', icon: '📐' },
@@ -121,184 +107,7 @@ const isSlotPast = (dateKey, slot) => {
   return slotMinutes(slot) <= now.getHours() * 60 + now.getMinutes();
 };
 
-// ==========================================
-// APP CONTEXT (accounts, tutors, bookings, messages, saved on device)
-// ==========================================
-const AppContext = createContext(null);
-const useApp = () => useContext(AppContext);
-
-function AppProvider({ children }) {
-  const [ready, setReady] = useState(false);
-  const [accounts, setAccounts] = useState(SEED_ACCOUNTS);
-  const [tutors, setTutors] = useState(SEED_TUTORS);
-  const [bookings, setBookings] = useState([]);
-  const [messages, setMessages] = useState([]);
-  const [currentId, setCurrentId] = useState(null);
-
-  useEffect(() => {
-    (async () => {
-      try {
-        const raw = await AsyncStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const d = JSON.parse(raw);
-          if (Array.isArray(d.accounts) && d.accounts.length) setAccounts(d.accounts);
-          if (Array.isArray(d.tutors)) setTutors(d.tutors);
-          if (Array.isArray(d.bookings)) setBookings(d.bookings);
-          if (Array.isArray(d.messages)) setMessages(d.messages);
-          if (d.currentId) setCurrentId(d.currentId);
-        }
-      } catch (e) {
-        console.warn('Could not load saved data', e);
-      } finally {
-        setReady(true);
-      }
-    })();
-  }, []);
-
-  useEffect(() => {
-    if (!ready) return;
-    AsyncStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({ accounts, tutors, bookings, messages, currentId })
-    ).catch((e) => console.warn('Could not save data', e));
-  }, [ready, accounts, tutors, bookings, messages, currentId]);
-
-  const user = useMemo(() => accounts.find((a) => a.id === currentId) || null, [accounts, currentId]);
-  const approvedTutors = useMemo(() => tutors.filter((t) => t.status === 'approved'), [tutors]);
-  const tutorProfile = useMemo(
-    () => (user && user.role === 'tutor' ? tutors.find((t) => t.accountId === user.id) || null : null),
-    [tutors, user]
-  );
-  const myBookings = useMemo(() => bookings.filter((b) => b.ownerId === currentId), [bookings, currentId]);
-
-  const emailTaken = (email, exceptId) =>
-    accounts.some((a) => a.id !== exceptId && normalizeEmail(a.email) === normalizeEmail(email));
-
-  const login = (email, password) => {
-    const found = accounts.find(
-      (a) => normalizeEmail(a.email) === normalizeEmail(email) && a.password === password
-    );
-    if (!found) return null;
-    setCurrentId(found.id);
-    return found;
-  };
-
-  const logout = () => setCurrentId(null);
-
-  const signup = (form) => {
-    if (emailTaken(form.email)) return { ok: false, error: 'An account with this email already exists.' };
-    const account = {
-      ...form, role: 'student', id: `u${Date.now()}`,
-      email: form.email.trim(), name: `${form.firstName} ${form.lastName}`.trim(),
-    };
-    setAccounts((prev) => [...prev, account]);
-    return { ok: true, email: account.email };
-  };
-
-  const registerTutor = (form) => {
-    if (emailTaken(form.email)) return { ok: false, error: 'An account with this email already exists.' };
-    const accountId = `u${Date.now()}`;
-    const expertise = form.topic.split(',').map((s) => s.trim()).filter(Boolean);
-    setAccounts((prev) => [...prev, {
-      id: accountId, role: 'tutor', name: form.name.trim(), email: form.email.trim(), password: form.password,
-    }]);
-    setTutors((prev) => [...prev, {
-      id: `t${Date.now()}`, accountId, name: form.name.trim(), subject: form.subject,
-      topic: expertise[0] || form.subject, rating: 'New', reviews: 0, price: Number(form.price),
-      emoji: '🧑‍🏫', status: 'pending', about: form.about.trim(), expertise: expertise.length ? expertise : [form.subject],
-    }]);
-    setCurrentId(accountId);
-    return { ok: true };
-  };
-
-  const updateProfile = ({ name, email, gradeLevel, school }) => {
-    if (!name.trim()) return { ok: false, error: 'Name cannot be empty.' };
-    if (!isValidEmail(email.trim())) return { ok: false, error: 'Please enter a valid email.' };
-    if (emailTaken(email, currentId)) return { ok: false, error: 'That email is already used by another account.' };
-    setAccounts((prev) => prev.map((a) => (a.id === currentId
-      ? { ...a, name: name.trim(), email: email.trim(), gradeLevel: gradeLevel.trim(), school: school.trim() } : a)));
-    return { ok: true };
-  };
-
-  const addBooking = ({ tutorId, date, time }) => {
-    const tutor = tutors.find((t) => t.id === tutorId);
-    if (!tutor) return { ok: false, error: 'Please choose a tutor.' };
-    if (!getOpenSlots(tutor, date).includes(time) || isSlotPast(date, time)) {
-      return { ok: false, error: 'The tutor is not available at that date and time.' };
-    }
-    const clash = bookings.some(
-      (b) => b.tutorId === tutorId && b.date === date && b.time === time && b.status !== 'Declined'
-    );
-    if (clash) return { ok: false, error: 'That time slot is already taken. Please pick another.' };
-    setBookings((prev) => [...prev, {
-      id: `b${Date.now()}`, ownerId: currentId, studentName: user ? user.name : 'Student',
-      tutorId, tutorName: tutor.name, price: tutor.price, date, time, status: 'Pending', paid: false, paidOut: false,
-    }]);
-    return { ok: true };
-  };
-
-  const setBookingStatus = (id, status) =>
-    setBookings((prev) => prev.map((b) => (b.id === id ? { ...b, status } : b)));
-  const cancelBooking = (id) => setBookings((prev) => prev.filter((b) => b.id !== id));
-
-  const markPaid = (id, paid) =>
-    setBookings((prev) => prev.map((b) => (b.id === id ? { ...b, paid, paidOut: paid ? !!b.paidOut : false } : b)));
-
-  const payoutTutor = (tutorId) =>
-    setBookings((prev) => prev.map((b) => (
-      b.tutorId === tutorId && b.status === 'Confirmed' && b.paid && !b.paidOut ? { ...b, paidOut: true } : b)));
-
-  const setTutorStatus = (tutorId, status) =>
-    setTutors((prev) => prev.map((t) => (t.id === tutorId ? { ...t, status } : t)));
-
-  const setAvailability = (tutorId, dateKeys, slots) =>
-    setTutors((prev) => prev.map((t) => (t.id === tutorId
-      ? { ...t, availability: { ...(t.availability || {}), ...Object.fromEntries(dateKeys.map((k) => [k, slots])) } }
-      : t)));
-
-  const removeStudent = (id) => {
-    setAccounts((prev) => prev.filter((a) => a.id !== id));
-    setBookings((prev) => prev.filter((b) => b.ownerId !== id));
-    setMessages((prev) => prev.filter((m) => !m.threadId.startsWith(`${id}:`)));
-  };
-
-  const removeTutor = (tutorId) => {
-    const t = tutors.find((x) => x.id === tutorId);
-    setTutors((prev) => prev.filter((x) => x.id !== tutorId));
-    if (t && t.accountId) setAccounts((prev) => prev.filter((a) => a.id !== t.accountId));
-    setBookings((prev) => prev.filter((b) => b.tutorId !== tutorId));
-    setMessages((prev) => prev.filter((m) => !m.threadId.endsWith(`:${tutorId}`)));
-  };
-
-  const deleteMyAccount = (password) => {
-    if (!user) return { ok: false, error: 'You are not logged in.' };
-    if (user.role === 'admin') return { ok: false, error: 'The administrator account can’t be deleted.' };
-    if (user.password !== password) return { ok: false, error: 'Incorrect password.' };
-    if (user.role === 'tutor' && tutorProfile) removeTutor(tutorProfile.id);
-    else removeStudent(user.id);
-    setCurrentId(null);
-    return { ok: true };
-  };
-
-  const sendMessage = (threadId, text) => {
-    if (!text.trim() || !currentId) return;
-    setMessages((prev) => [...prev, {
-      id: `m${Date.now()}${Math.random().toString(36).slice(2, 6)}`, threadId, senderId: currentId, text: text.trim(), ts: Date.now(),
-    }]);
-  };
-
-  return (
-    <AppContext.Provider value={{
-      ready, user, currentId, accounts, tutors, approvedTutors, tutorProfile,
-      bookings, myBookings, messages,
-      login, logout, signup, registerTutor, updateProfile,
-      addBooking, setBookingStatus, cancelBooking, markPaid, payoutTutor,
-      setTutorStatus, setAvailability, removeStudent, removeTutor, deleteMyAccount, sendMessage,
-    }}>
-      {children}
-    </AppContext.Provider>
-  );
-}
+// Data now lives in Supabase: see src/context/AppContext.js and src/services/
 
 function useLogout(navigation) {
   const { logout } = useApp();
@@ -311,8 +120,8 @@ function useLogout(navigation) {
 
 function useDeleteAccount(navigation) {
   const { deleteMyAccount } = useApp();
-  return (password) => {
-    const res = deleteMyAccount(password);
+  return async (password) => {
+    const res = await deleteMyAccount(password);
     if (res.ok) {
       const nav = navigation.getParent() || navigation;
       nav.dispatch(CommonActions.reset({ index: 0, routes: [{ name: 'Login' }] }));
@@ -422,9 +231,9 @@ function DeleteAccountModal({ visible, onClose, onConfirm }) {
     if (visible) { setPassword(''); setError(''); }
   }, [visible]);
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (!password) { setError('Please enter your password to confirm.'); return; }
-    const res = onConfirm(password);
+    const res = await onConfirm(password);
     if (!res.ok) setError(res.error);
     else onClose();
   };
@@ -613,22 +422,26 @@ function LoginScreen({ navigation, route }) {
   const [email, setEmail] = useState(route.params?.prefilledEmail ?? '');
   const [password, setPassword] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (route.params?.prefilledEmail) setEmail(route.params.prefilledEmail);
   }, [route.params?.prefilledEmail]);
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     setErrorMessage('');
     if (!email.trim() || !password) {
       setErrorMessage('Please enter your email and password.');
       return;
     }
-    const account = login(email, password);
-    if (account) {
-      navigation.replace(routeForRole(account.role));
+    if (busy) return;
+    setBusy(true);
+    const res = await login(email, password);
+    setBusy(false);
+    if (res.ok) {
+      navigation.replace(routeForRole(res.account.role));
     } else {
-      setErrorMessage('Invalid email or password.');
+      setErrorMessage(res.error);
       setPassword('');
     }
   };
@@ -696,6 +509,7 @@ function SignUpScreen({ navigation }) {
   const [otherSubject, setOtherSubject] = useState('');
   const [agree, setAgree] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [busy, setBusy] = useState(false);
 
   const setField = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
   const toggleSubject = (s) =>
@@ -706,7 +520,7 @@ function SignUpScreen({ navigation }) {
     scrollRef.current?.scrollTo({ y: 0, animated: true });
   };
 
-  const handleSignUp = () => {
+  const handleSignUp = async () => {
     setErrorMessage('');
     const required = [
       ['firstName', 'First name'], ['lastName', 'Last name'], ['gender', 'Sex / Gender'],
@@ -731,7 +545,10 @@ function SignUpScreen({ navigation }) {
     if (subjects.includes('Others') && !otherSubject.trim()) return fail('Please specify the other subject.');
     if (!agree) return fail('You must agree to the terms and policies.');
 
-    const result = signup({ ...form, email: form.email.trim(), subjects, otherSubject: otherSubject.trim() });
+    if (busy) return;
+    setBusy(true);
+    const result = await signup({ ...form, email: form.email.trim(), subjects, otherSubject: otherSubject.trim() });
+    setBusy(false);
     if (!result.ok) return fail(result.error);
 
     Alert.alert('Success', 'Account created! Please log in.');
@@ -831,6 +648,7 @@ function TutorRegistrationScreen({ navigation }) {
   const scrollRef = useRef(null);
   const [f, setF] = useState({ name: '', email: '', password: '', confirm: '', subject: '', topic: '', price: '', about: '' });
   const [errorMessage, setErrorMessage] = useState('');
+  const [busy, setBusy] = useState(false);
   const set = (k, v) => setF((p) => ({ ...p, [k]: v }));
 
   const fail = (msg) => {
@@ -838,7 +656,7 @@ function TutorRegistrationScreen({ navigation }) {
     scrollRef.current?.scrollTo({ y: 0, animated: true });
   };
 
-  const handleRegister = () => {
+  const handleRegister = async () => {
     setErrorMessage('');
     if (!f.name.trim()) return fail('Full name is required.');
     if (!isValidEmail(f.email.trim())) return fail('Please enter a valid email address.');
@@ -852,7 +670,10 @@ function TutorRegistrationScreen({ navigation }) {
     }
     if (f.about.trim().length < 10) return fail('Please write a short intro about yourself (at least 10 characters).');
 
-    const result = registerTutor({ ...f, price });
+    if (busy) return;
+    setBusy(true);
+    const result = await registerTutor({ ...f, price });
+    setBusy(false);
     if (!result.ok) return fail(result.error);
     Alert.alert('Application sent', 'An administrator will review your application. You can log in anytime to check its status.');
     navigation.replace('TutorDashboard');
@@ -1045,7 +866,7 @@ function TutorProfileScreen({ navigation, route }) {
 // 7. STUDENT BOOKINGS (calendar)
 // ==========================================
 function BookingCalendar({ prefillTutorId }) {
-  const { myBookings, bookings: allBookings, approvedTutors, addBooking, cancelBooking } = useApp();
+  const { myBookings, takenSlots, approvedTutors, addBooking, cancelBooking } = useApp();
   const navigation = useNavigation();
 
   const today = useMemo(() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; }, []);
@@ -1070,7 +891,10 @@ function BookingCalendar({ prefillTutorId }) {
 
   const selectedTutor = approvedTutors.find((t) => t.id === tutorId) || null;
   const isBookedSlot = (dateKey, slot) =>
-    !!tutorId && allBookings.some((b) => b.tutorId === tutorId && b.date === dateKey && b.time === slot && b.status !== 'Declined');
+    !!tutorId && (
+      myBookings.some((b) => b.tutorId === tutorId && b.date === dateKey && b.time === slot && b.status !== 'Declined')
+      || takenSlots.some((b) => b.tutorId === tutorId && b.date === dateKey && b.time === slot)
+    );
   const slotState = (slot) => {
     if (!selectedTutor) return 'closed';
     if (isBookedSlot(selectedDate, slot)) return 'booked';
@@ -1087,11 +911,11 @@ function BookingCalendar({ prefillTutorId }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedDate, tutorId]);
 
-  const handleAdd = () => {
+  const handleAdd = async () => {
     if (!tutorId) { Alert.alert('Choose a tutor', 'Please pick a tutor first.'); return; }
     if (!time) { Alert.alert('Choose a time', 'Please pick a time slot.'); return; }
     if (isPastDate(selectedDate)) { Alert.alert('Invalid Date', 'Please select today or a future date.'); return; }
-    const res = addBooking({ tutorId, date: selectedDate, time });
+    const res = await addBooking({ tutorId, date: selectedDate, time });
     if (!res.ok) { Alert.alert('Could not book', res.error); return; }
     setTime('');
     Alert.alert('Request sent', 'Your tutor will confirm your session soon.');
@@ -1347,8 +1171,8 @@ function ProfileScreen({ navigation }) {
     setModalVisible(true);
   };
 
-  const handleSave = () => {
-    const result = updateProfile({ name: tempName, email: tempEmail, gradeLevel: tempGrade, school: tempSchool });
+  const handleSave = async () => {
+    const result = await updateProfile({ name: tempName, gradeLevel: tempGrade, school: tempSchool });
     if (!result.ok) { setModalError(result.error); return; }
     setModalVisible(false);
   };
@@ -1398,7 +1222,7 @@ function ProfileScreen({ navigation }) {
               <Text style={styles.title}>Edit Profile</Text>
               {modalError ? <Text style={styles.errorText}>{modalError}</Text> : null}
               <Field label="Full Name" value={tempName} onChangeText={setTempName} />
-              <Field label="Email" value={tempEmail} onChangeText={setTempEmail} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} />
+              <Field label="Email (can’t be changed)" value={tempEmail} editable={false} keyboardType="email-address" autoCapitalize="none" autoCorrect={false} />
               <Field label="Grade Level" value={tempGrade} onChangeText={setTempGrade} />
               <Field label="School" value={tempSchool} onChangeText={setTempSchool} />
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 5 }}>
