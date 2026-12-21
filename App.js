@@ -15,6 +15,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { AppProvider, useApp } from './src/context/AppContext';
 import TutorIdUploadScreen from './src/screens/TutorIdUploadScreen';
 import { isValidEmail, isValidPhone, isStrongPassword, isValidDate } from './src/utils/validation';
+import { checkConnection } from './src/utils/network';
 
 // import TouchableOpacity from './src/components/TouchableOpacity';
 
@@ -411,28 +412,46 @@ function LoginScreen({ navigation, route }) {
   const [password, setPassword] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [busy, setBusy] = useState(false);
+const [statusMessage, setStatusMessage] = useState('');
 
   useEffect(() => {
     if (route.params?.prefilledEmail) setEmail(route.params.prefilledEmail);
   }, [route.params?.prefilledEmail]);
 
   const handleLogin = async () => {
-    setErrorMessage('');
-    if (!email.trim() || !password) {
-      setErrorMessage('Please enter your email and password.');
-      return;
-    }
-    if (busy) return;
-    setBusy(true);
-    const res = await login(email, password);
+  setErrorMessage('');
+  if (!email.trim() || !password) {
+    setErrorMessage('Please enter your email and password.');
+    return;
+  }
+  if (busy) return;
+  setBusy(true);
+  setStatusMessage('Checking your connection...');
+
+  const net = await checkConnection(4000);
+  if (!net.ok) {
     setBusy(false);
-    if (res.ok) {
-      navigation.replace(routeForRole(res.account.role));
-    } else {
-      setErrorMessage(res.error);
-      setPassword('');
-    }
-  };
+    setStatusMessage('');
+    setErrorMessage('No internet or the signal is too weak. Please move to a better signal and try again.');
+    return;
+  }
+  setStatusMessage(net.slow ? 'Your connection is slow. This may take a while...' : 'Logging in...');
+
+  const res = await Promise.race([
+    login(email, password),
+    new Promise((resolve) =>
+      setTimeout(() => resolve({ ok: false, error: 'Connection is slow. Please try again.' }), 15000)
+    ),
+  ]);
+  setBusy(false);
+  setStatusMessage('');
+  if (res.ok) {
+    navigation.replace(routeForRole(res.account.role));
+  } else {
+    setErrorMessage(res.error);
+    setPassword('');
+  }
+};
 
   return (
     <FormScreen>
@@ -451,6 +470,10 @@ function LoginScreen({ navigation, route }) {
         {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Login</Text>}
       </TouchableOpacity>
   
+            {busy && statusMessage ? (
+        <Text style={[styles.linkText, { marginTop: 10 }]}>{statusMessage}</Text>
+      ) : null}
+
       <TouchableOpacity onPress={() => navigation.navigate('SignUp')} style={{ marginTop: 15 }}>
         <Text style={styles.linkText}>
           Don't have an account? <Text style={{ fontWeight: 'bold', color: COLORS.primary }}>Sign up</Text>
