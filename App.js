@@ -3,8 +3,8 @@ import React, {
   useState, useEffect, useMemo, useRef, createContext, useContext,
 } from 'react';
 import {
-  StyleSheet, Text, View, TextInput, TouchableOpacity, ScrollView,
-  StatusBar, Alert, Modal, KeyboardAvoidingView, Platform, Animated, PanResponder,
+  StyleSheet, Text, View, TextInput, ScrollView, TouchableOpacity,
+  StatusBar, Alert, Modal, KeyboardAvoidingView, Platform, Animated, PanResponder, ActivityIndicator,
 } from 'react-native';
 import {
   SafeAreaProvider, SafeAreaView, useSafeAreaInsets,
@@ -13,6 +13,10 @@ import { NavigationContainer, CommonActions, useNavigation } from '@react-naviga
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { AppProvider, useApp } from './src/context/AppContext';
+import TutorIdUploadScreen from './src/screens/TutorIdUploadScreen';
+import { isValidEmail, isValidPhone, isStrongPassword, isValidDate } from './src/utils/validation';
+
+// import TouchableOpacity from './src/components/TouchableOpacity';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -54,22 +58,6 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 const MONTHS_SHORT = MONTHS.map((m) => m.slice(0, 3));
 
 const normalizeEmail = (e) => String(e || '').trim().toLowerCase();
-const isValidEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
-const isValidPhone = (v) => {
-  if (!/^[0-9+\-\s]+$/.test(v)) return false;
-  const digits = v.replace(/\D/g, '').length;
-  return digits >= 7 && digits <= 13;
-};
-const isStrongPassword = (p) => p.length >= 8 && /[A-Za-z]/.test(p) && /[0-9]/.test(p);
-const isValidDate = (v) => {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
-  if (!m) return false;
-  const d = new Date(+m[1], +m[2] - 1, +m[3]);
-  return (
-    d.getFullYear() === +m[1] && d.getMonth() === +m[2] - 1 &&
-    d.getDate() === +m[3] && d <= new Date()
-  );
-};
 
 function getDateKey(date) {
   const y = date.getFullYear();
@@ -459,10 +447,10 @@ function LoginScreen({ navigation, route }) {
       <Field label="Password" placeholder="🔒 Enter Password" value={password} onChangeText={setPassword}
         secureTextEntry autoCapitalize="none" onSubmitEditing={handleLogin} />
 
-      <TouchableOpacity style={styles.primaryButton} onPress={handleLogin}>
-        <Text style={styles.buttonText}>Login</Text>
+      <TouchableOpacity style={[styles.primaryButton, busy && { opacity: 0.6}]} onPress={handleLogin} disabled={busy}>
+        {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Login</Text>}
       </TouchableOpacity>
-
+  
       <TouchableOpacity onPress={() => navigation.navigate('SignUp')} style={{ marginTop: 15 }}>
         <Text style={styles.linkText}>
           Don't have an account? <Text style={{ fontWeight: 'bold', color: COLORS.primary }}>Sign up</Text>
@@ -623,8 +611,8 @@ function SignUpScreen({ navigation }) {
         </Text>
       </TouchableOpacity>
 
-      <TouchableOpacity style={styles.primaryButton} onPress={handleSignUp}>
-        <Text style={styles.buttonText}>Create Student Account</Text>
+      <TouchableOpacity style={[styles.primaryButton, busy && { opacity: 0.6 }]} onPress={handleSignUp} disabled={busy}>
+        {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Create Student Account</Text>}
       </TouchableOpacity>
 
       <TouchableOpacity onPress={() => navigation.navigate('Login')} style={{ marginTop: 15 }}>
@@ -702,12 +690,12 @@ function TutorRegistrationScreen({ navigation }) {
         style={[styles.input, { height: 90, textAlignVertical: 'top' }]} />
 
       <Text style={styles.sectionTitle}>Verification</Text>
-      <TouchableOpacity style={styles.uploadBox} onPress={() => Alert.alert('Coming soon', 'ID upload needs the expo-image-picker package. For now the admin verifies applicants directly.')}>
-        <Text style={{ color: COLORS.gray }}>📄 Upload Valid ID (coming soon)</Text>
+      <TouchableOpacity style={styles.uploadBox} onPress={() => navigation.navigate('TutorIdUpload')}>
+        <Text style={{ color: COLORS.gray }}>📄 Upload Valid ID</Text>
       </TouchableOpacity>
 
-      <TouchableOpacity style={styles.primaryButton} onPress={handleRegister}>
-        <Text style={styles.buttonText}>Register Now</Text>
+      <TouchableOpacity style={[styles.primaryButton, busy && { opacity: 0.6 }]} onPress={handleRegister} disabled={busy}>
+        {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Register Now</Text>}
       </TouchableOpacity>
       <View style={{ height: 30 }} />
     </FormScreen>
@@ -1726,6 +1714,7 @@ export default function App() {
             <Stack.Screen name="ChatRoom" component={ChatRoomScreen} options={{ animation: 'fade_from_bottom' }} />
             <Stack.Screen name="TutorDashboard" component={TutorDashboardScreen} options={{ animation: 'fade', gestureEnabled: false }} />
             <Stack.Screen name="AdminDashboard" component={AdminDashboardScreen} options={{ animation: 'fade', gestureEnabled: false }} />
+            <Stack.Screen name="TutorIdUpload" component={TutorIdUploadScreen} />
           </Stack.Navigator>
         </NavigationContainer>
       </AppProvider>

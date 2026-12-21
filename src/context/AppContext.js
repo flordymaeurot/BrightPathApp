@@ -27,6 +27,11 @@ export function AppProvider({ children }) {
 
   const currentRef = useRef(null);
   const lastJson = useRef({});
+const withTimeout = (promise, ms = 8000) =>
+  Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms)),
+  ]);
 
   // Only update state when the data really changed, so polling does not re-render every screen.
   const sync = (name, setter, value) => {
@@ -35,6 +40,7 @@ export function AppProvider({ children }) {
     lastJson.current[name] = json;
     setter(value);
   };
+
 
   const clearState = useCallback(() => {
     currentRef.current = null;
@@ -85,8 +91,8 @@ export function AppProvider({ children }) {
     let alive = true;
     (async () => {
       try {
-        const session = await auth.getSession();
-        if (session && alive) await loadAll(session.user.id);
+        const session = await withTimeout (auth.getSession());
+        if (session && alive) await withTimeout(loadAll(session.user.id));
       } catch (e) {
         console.warn('Could not restore session', e.message);
       } finally {
